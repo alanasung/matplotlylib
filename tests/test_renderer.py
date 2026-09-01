@@ -1469,3 +1469,19 @@ def test_mixed_cartesian_and_polar_subplots_domain():
     assert plotly_fig.layout.xaxis.domain is not None
     assert plotly_fig.layout.polar.domain.x is not None
     assert plotly_fig.layout.xaxis.domain[1] <= plotly_fig.layout.polar.domain.x[0]
+
+
+def test_polar_scatter_converts():
+    """Scatter markers on polar axes convert to scatterpolar marker traces."""
+    theta = np.random.rand(50) * 2 * np.pi
+    r = np.random.rand(50)
+    fig, ax = plt.subplots(subplot_kw={"projection": "polar"})
+    ax.scatter(theta, r)
+
+    plotly_fig = mpl_to_plotly(fig)
+
+    trace = plotly_fig.data[0]
+    assert trace.type == "scatterpolar"
+    assert trace.mode == "markers"
+    assert np.allclose(trace.theta, np.degrees(theta))
+    assert np.allclose(trace.r, r)
