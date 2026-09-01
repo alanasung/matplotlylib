@@ -1469,3 +1469,21 @@ def test_mixed_cartesian_and_polar_subplots_domain():
     assert plotly_fig.layout.xaxis.domain is not None
     assert plotly_fig.layout.polar.domain.x is not None
     assert plotly_fig.layout.xaxis.domain[1] <= plotly_fig.layout.polar.domain.x[0]
+
+
+def test_polar_bar_converts():
+    """Bars on polar axes convert to barpolar traces with theta in degrees."""
+    theta = np.linspace(0, 2 * np.pi, 8, endpoint=False)
+    heights = np.random.rand(8)
+    fig, ax = plt.subplots(subplot_kw={"projection": "polar"})
+    ax.bar(theta, heights, width=0.6)
+
+    plotly_fig = mpl_to_plotly(fig)
+
+    trace = plotly_fig.data[0]
+    assert trace.type == "barpolar"
+    assert trace.subplot == "polar"
+    assert np.allclose(trace.theta[0], 0)
+    assert np.allclose(trace.theta[1], 45)
+    assert np.allclose(trace.r, heights)
+    assert np.allclose(trace.width, np.degrees(0.6))
