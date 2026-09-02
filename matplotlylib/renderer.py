@@ -118,8 +118,8 @@ class PlotlyRenderer(Renderer):
         position of angular value 0 and direction setting the direction
         of positive angles, so both are taken from the matplotlib axes
         to map the two coordinate systems onto each other. Background,
-        grid, and frame colors are taken from the matplotlib axes like
-        they are for cartesian axes.
+        grid, frame, and tick label colors are taken from the matplotlib
+        axes like they are for cartesian axes.
         """
         self.polar_ct += 1
         self.current_polar_subplot = (
@@ -144,6 +144,9 @@ class PlotlyRenderer(Renderer):
                 direction=("counterclockwise" if theta_direction >= 0 else "clockwise"),
                 tickvals=[float(t) for t in np.degrees(ax.xaxis.get_majorticklocs())],
                 ticktext=[t.get_text() for t in ax.xaxis.get_majorticklabels()],
+                tickfont=dict(
+                    color=_export_color(axes[0].get("fontcolor") if axes else None)
+                ),
                 showgrid=angular_grid.get("gridOn", True),
                 gridcolor=_export_color(angular_grid.get("color", "#B0B0B0")),
                 showline=frame["visible"] if frame else True,
@@ -154,6 +157,11 @@ class PlotlyRenderer(Renderer):
                 range=[float(v) for v in ax.get_ylim()],
                 tickvals=[float(t) for t in ax.yaxis.get_majorticklocs()],
                 ticktext=[t.get_text() for t in ax.yaxis.get_majorticklabels()],
+                tickfont=dict(
+                    color=_export_color(
+                        axes[1].get("fontcolor") if len(axes) > 1 else None
+                    )
+                ),
                 showgrid=radial_grid.get("gridOn", True),
                 gridcolor=_export_color(radial_grid.get("color", "#B0B0B0")),
                 showline=False,
