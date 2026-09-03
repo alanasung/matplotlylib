@@ -11,6 +11,7 @@ import math
 import warnings
 
 import matplotlib.patches as mpatches
+import numpy as np
 from matplotlib import lines as mlines
 from matplotlib import transforms
 import plotly.graph_objs as go
@@ -854,24 +855,53 @@ class PlotlyRenderer(Renderer):
         edgecolors = mpltools.convert_rgba_array(props["styles"]["edgecolor"])
         linewidths = mpltools.convert_linewidth_array(props["styles"]["linewidth"])
 
+        mplobj = props.get("mplobj")
+        is_mesh = type(mplobj).__name__ in ("QuadMesh", "PolyQuadMesh")
+        z_array = (
+            mplobj.get_array() if is_mesh and hasattr(mplobj, "get_array") else None
+        )
+        flat_z = np.asarray(z_array).ravel() if z_array is not None else None
+
         for i, (verts, codes) in enumerate(props["paths"]):
             facecolor = _per_path(facecolors, i, "rgba(0,0,0,0)")
             edgecolor = _per_path(edgecolors, i, "rgba(0,0,0,0)")
             linewidth = _per_path(linewidths, i, 0)
-            self.plotly_fig.add_trace(
-                go.Scatter(
-                    x=self._convert_x_dates([v[0] for v in verts]),
-                    y=[v[1] for v in verts],
-                    mode="lines",
-                    line=go.scatter.Line(
-                        color=_export_color(edgecolor), width=linewidth
-                    ),
-                    fill="toself",
-                    fillcolor=_export_color(facecolor),
-                    xaxis="x{0}".format(self.axis_ct),
-                    yaxis="y{0}".format(self.axis_ct),
-                )
+            xs = [v[0] for v in verts]
+            ys = [v[1] for v in verts]
+
+            trace_text = None
+            if is_mesh and flat_z is not None and i < len(flat_z):
+                # the cell center is the mean of its corners; a repeated
+                # closing vertex is left out of the mean
+                corners = list(verts)
+                if len(corners) > 1 and np.allclose(corners[0], corners[-1]):
+                    corners = corners[:-1]
+                if corners:
+                    xc = float(np.mean([v[0] for v in corners]))
+                    yc = float(np.mean([v[1] for v in corners]))
+                else:
+                    xc, yc = 0.0, 0.0
+                zc_raw = flat_z[i]
+                if np.ma.is_masked(zc_raw) or np.isnan(zc_raw):
+                    zc_str = "NaN"
+                else:
+                    zc_str = f"{float(zc_raw):g}"
+                trace_text = f"x: {xc:g}<br>y: {yc:g}<br>z: {zc_str}"
+
+            scatter_kwargs = dict(
+                x=self._convert_x_dates(xs),
+                y=ys,
+                mode="lines",
+                line=go.scatter.Line(color=_export_color(edgecolor), width=linewidth),
+                fill="toself",
+                fillcolor=_export_color(facecolor),
+                xaxis="x{0}".format(self.axis_ct),
+                yaxis="y{0}".format(self.axis_ct),
             )
+            if trace_text is not None:
+                scatter_kwargs["text"] = trace_text
+                scatter_kwargs["hoverinfo"] = "text"
+            self.plotly_fig.add_trace(go.Scatter(**scatter_kwargs))
 
     def draw_path(self, **props):
         """Draw a bar chart path or a matplotlib step patch.
