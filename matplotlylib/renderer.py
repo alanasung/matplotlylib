@@ -1036,9 +1036,13 @@ class PlotlyRenderer(Renderer):
                 return
             if props["coordinates"] != "data":
                 self.msg += "        Text object isn't linked to 'data' coordinates\n"
-                x_px, y_px = (
-                    props["mplobj"].get_transform().transform(props["position"])
-                )
+                if props["coordinates"] == "display":
+                    # the exporter already transformed the position to pixels
+                    x_px, y_px = props["position"]
+                else:
+                    x_px, y_px = (
+                        props["mplobj"].get_transform().transform(props["position"])
+                    )
                 x, y = mpltools.display_to_paper(x_px, y_px, self.plotly_fig["layout"])
                 xref = "paper"
                 yref = "paper"
