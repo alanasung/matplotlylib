@@ -6,6 +6,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 - Add support for converting matplotlib 3D line plots (`ax.plot` on `projection="3d"` axes) to scatter3d traces in `mpl_to_plotly`, with a plotly scene per 3D axes carrying the axis limits, labels, log scales, pane colors, box aspect and the camera view from `view_init`
+- Add support for converting matplotlib 3D bar charts (`ax.bar3d`) to mesh3d traces in `mpl_to_plotly`, keeping the per-bar and per-face colors, matplotlib's shading, alpha and edge colors
 
 ## [0.2.0] - 2026-12-04
 
