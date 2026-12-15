@@ -6,6 +6,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 - Add support for converting matplotlib polar plots to plotly polar subplots in `mpl_to_plotly`, including theta direction and rotation and background, grid, and frame colors
+- Add support for converting matplotlib bar charts on polar axes (`ax.bar`) to `barpolar` traces in `mpl_to_plotly`, including per-bar widths, bottoms, and face and edge colors
 
 ## [0.2.0] - 2026-12-04
 
