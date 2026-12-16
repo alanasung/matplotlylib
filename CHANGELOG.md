@@ -4,6 +4,9 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
+### Fixed
+- Keep matplotlib's zorder when converting lines, patches and collections, so a fill no longer covers a line drawn above it. [[#23](https://github.com/plotly/matplotlylib/issues/23)]
+
 ## [0.2.0] - 2026-12-04
 
 matplotlylib 0.1.0 was the original standalone converter, released in 2014. The converter then moved into plotly.py as `plotly.tools.mpl_to_plotly`, where all later development happened. This release moves it back into its own package, with the same conversion as plotly 7.2.0 apart from the fix below. For the changes between 0.1.0 and 0.2.0, see the [plotly.py changelog](https://github.com/plotly/plotly.py/blob/main/CHANGELOG.md).

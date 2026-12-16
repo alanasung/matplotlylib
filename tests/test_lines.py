@@ -72,3 +72,23 @@ def test_complicated_line():
     assert red_dashes.line.color == "rgba(255, 0, 0, 0.8)"
     assert red_dashes.line.dash == "dash"
     assert red_dashes.line.width == 2
+
+
+def test_traces_follow_zorder():
+    fig, ax = plt.subplots()
+    ax.plot([0, 1, 2], [0.5, 0.5, 0.5], color="red")
+    ax.fill_between([0, 1, 2], [0, 1, 0])
+
+    plotly_fig = mpl_to_plotly(fig)
+
+    assert [trace.fill for trace in plotly_fig.data] == ["toself", None]
+
+
+def test_traces_with_equal_zorder_keep_order():
+    fig, ax = plt.subplots()
+    ax.plot(X1, Y1, label="first")
+    ax.plot(X2, Y2, label="second")
+
+    plotly_fig = mpl_to_plotly(fig)
+
+    assert [trace.name for trace in plotly_fig.data] == ["first", "second"]
