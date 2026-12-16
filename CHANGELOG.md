@@ -5,7 +5,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 ## Unreleased
 
 ### Added
-- Add support for converting matplotlib polar plots to plotly polar subplots in `mpl_to_plotly`, including theta direction and rotation and background, grid, and frame colors
+- Add support for converting matplotlib polar plots to plotly polar subplots in `mpl_to_plotly`, including lines, scatter plots, and filled polygons, theta direction, rotation, and limits, log radial scales, radial origins, and background, grid, and frame colors
 
 ## [0.2.0] - 2026-12-04
 
